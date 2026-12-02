@@ -1,0 +1,49 @@
+[project]
+name = "choir-practice-minutes"
+version = "0.1.0"
+description = "合唱練習の録音から、歌唱部分を削って文字起こしし、練習記録を作るサンプル"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+    "google-genai>=1.0.0",
+    "inaSpeechSegmenter==0.8.0",
+    "tensorflow>=2.16",
+]
+
+[project.scripts]
+choir-minutes = "choir_minutes.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/choir_minutes"]
+
+[tool.uv]
+# inaSpeechSegmenter 0.8.0 は GPU 版の依存を要求する。話し声と音楽の区間検出は CPU 版で動き、
+# onnxruntime は話者分離でしか使わないので外す
+override-dependencies = [
+    "tensorflow>=2.16",
+    "onnxruntime-gpu; sys_platform == 'never'",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
