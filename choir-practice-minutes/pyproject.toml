@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "合唱練習の録音から、歌の区間を捨てて文字起こしし、練習記録を作るサンプル"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
 dependencies = [
     "requests>=2.31.0",
     "python-dotenv>=1.0.0",
