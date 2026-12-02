@@ -102,7 +102,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="choir-minutes")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("transcribe", help="歌の区間を捨てて文字起こしする")
+    p = sub.add_parser("transcribe", help="歌唱部分を削って文字起こしする")
     p.add_argument("audio", help="練習の録音 (ffmpeg が読める形式)")
     p.add_argument("--workdir", required=True, help="途中のファイルと結果を置くディレクトリ")
     p.add_argument(

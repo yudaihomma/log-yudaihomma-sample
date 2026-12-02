@@ -1,7 +1,7 @@
 [project]
 name = "choir-practice-minutes"
 version = "0.1.0"
-description = "合唱練習の録音から、歌の区間を捨てて文字起こしし、練習記録を作るサンプル"
+description = "合唱練習の録音から、歌唱部分を削って文字起こしし、練習記録を作るサンプル"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
