@@ -9,7 +9,7 @@ def test_section_returns_body_and_empties_none():
 
 def test_build_prompt_marks_missing_plan():
     prompt = summarize.build_prompt("[00:00:01] はい", "サンプル合唱団")
-    assert "時間帯ごとの曲目:\n予定なし" in prompt
+    assert "時間帯ごとの曲目:\n予定メモなし" in prompt
 
 
 def test_compose_appends_mscz_text():

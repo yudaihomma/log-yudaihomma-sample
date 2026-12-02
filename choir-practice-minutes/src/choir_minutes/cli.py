@@ -90,10 +90,10 @@ def cmd_memo(args: argparse.Namespace) -> None:
 
 
 def add_plan_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--plan", help="練習の予定のファイル (1 行に「開始時刻 曲名」)")
+    parser.add_argument("--plan", help="予定メモのファイル (1 行に「開始時刻 曲名」)")
     parser.add_argument(
         "--start",
-        help="録音が始まった時刻 (例: 9:28:07)。予定を時計の時刻で書いた時に渡す",
+        help="録音が始まった時刻 (例: 9:28:07)。予定メモを時計の時刻で書いた時に渡す",
     )
     parser.add_argument("--choir", default=DEFAULT_CHOIR, help="合唱団の名前")
 
