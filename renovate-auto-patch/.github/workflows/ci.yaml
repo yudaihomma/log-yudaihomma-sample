@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Actions の課金は job ごとに 1 分へ切り上げられる。各ツールの検証は十数秒で終わるので、
+  # matrix で job を分けず、この 1 job の中で変更のあったツールを順に回す。
+  test:
+    name: Test & Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # changes の出力は、match した filter 名の JSON 配列になる。filter 名をディレクトリ名にしておき、
+      # 後ろの step でそのまま cd する。ci.yaml 自体の変更は全ツールに効くので、各 filter に含める。
+      - id: python_filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            tool_a:
+              - 'tool_a/**'
+              - '.github/workflows/ci.yaml'
+            tool_b:
+              - 'tool_b/**'
+              - '.github/workflows/ci.yaml'
+
+      - id: node_filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            web:
+              - 'web/**'
+              - '.github/workflows/ci.yaml'
+
+      - name: Install uv
+        if: steps.python_filter.outputs.changes != '[]'
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: '**/uv.lock'
+
+      - name: Python (ruff + pytest)
+        if: steps.python_filter.outputs.changes != '[]'
+        run: |
+          .github/scripts/run_in_dirs.sh '${{ steps.python_filter.outputs.changes }}' \
+            'uv sync && uv run ruff check . && uv run pytest -v'
+
+      - name: Set up Node.js
+        if: ${{ !cancelled() && steps.node_filter.outputs.changes != '[]' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Node.js (npm test)
+        if: ${{ !cancelled() && steps.node_filter.outputs.changes != '[]' }}
+        run: |
+          .github/scripts/run_in_dirs.sh '${{ steps.node_filter.outputs.changes }}' \
+            'npm ci --no-audit --no-fund && npm test'
