@@ -1,0 +1,82 @@
+{
+  // Mend のホスト版 Renovate (GitHub App) が、リポジトリのルートに置いたこのファイルを読む。
+  // 対象: Python (uv) / npm / Go / GitHub Actions / Terraform / Dockerfile。
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+
+  extends: [
+    'config:recommended',
+    ':dependencyDashboard',
+    ':semanticCommits',
+    ':timezone(Asia/Tokyo)',
+  ],
+
+  semanticCommitType: 'chore',
+
+  // private リポジトリの GitHub Actions の無料枠 (月 2,000 分) を Renovate の PR で使い切らないよう、
+  // 通常の更新は週 1 回にまとめる。脆弱性対応は vulnerabilityAlerts 側の schedule で随時出る。
+  schedule: ['before 9am on monday'],
+  prConcurrentLimit: 5,
+  prHourlyLimit: 4,
+
+  // 既定 (auto) だと automerge 対象の PR は main が進むたびに rebase され、automerge 自体が
+  // main を進めるので CI が連鎖的に回る。main に up-to-date を要求していないなら conflict 時だけでよい。
+  rebaseWhen: 'conflicted',
+
+  labels: ['dependencies'],
+
+  // branch protection が無いと GitHub の auto-merge は CI を待たずに merge するので、
+  // Renovate 自身に CI の完了を待たせる (platformAutomerge: false)。
+  automergeType: 'pr',
+  automergeStrategy: 'squash',
+  platformAutomerge: false,
+
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['before 9am on monday'],
+    automerge: true,
+  },
+
+  // Dependabot alert と OSV を見て、脆弱性を直す PR は時間を問わず出す
+  vulnerabilityAlerts: {
+    enabled: true,
+    labels: ['dependencies', 'security'],
+    schedule: ['at any time'],
+  },
+  osvVulnerabilityAlerts: true,
+
+  packageRules: [
+    {
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      automerge: true,
+    },
+    // major の PR を開いたままにすると prConcurrentLimit の枠を埋め、ほかの更新まで止まる。
+    // Dependency Dashboard でチェックを入れるまで PR 自体を作らない。
+    {
+      matchUpdateTypes: ['major'],
+      automerge: false,
+      dependencyDashboardApproval: true,
+    },
+    {
+      matchManagers: ['github-actions'],
+      groupName: 'github-actions',
+    },
+    {
+      matchManagers: ['terraform'],
+      groupName: 'terraform',
+    },
+    {
+      matchManagers: ['pep621'],
+      matchDepTypes: ['dev', 'dev-dependencies'],
+      matchUpdateTypes: ['minor', 'patch'],
+      groupName: 'python dev deps',
+    },
+    // Python 本体は 3.x の minor でも、依存が追従するまで動かないことがある
+    // (3.15 では pyo3 と tensorflow が未対応で CI が落ちた)。major と同じく承認制にする。
+    {
+      matchDepNames: ['python'],
+      matchUpdateTypes: ['major', 'minor'],
+      automerge: false,
+      dependencyDashboardApproval: true,
+    },
+  ],
+}
